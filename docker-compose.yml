@@ -1,0 +1,50 @@
+services:
+  mongo:
+    image: mongo:7
+    container_name: cms-mongo
+    restart: unless-stopped
+    ports:
+      - "27017:27017"
+    volumes:
+      - mongo-data:/data/db
+
+  backend:
+    build:
+      context: ./backend
+    container_name: cms-backend
+    restart: unless-stopped
+    environment:
+      PORT: 5000
+      MONGO_URI: mongodb://mongo:27017/cmsdb
+      JWT_SECRET: your_secret
+    ports:
+      - "5000:5000"
+    depends_on:
+      - mongo
+
+  admin-frontend:
+    build:
+      context: ./admin-frontend
+    container_name: cms-admin-frontend
+    restart: unless-stopped
+    environment:
+      VITE_API_URL: http://localhost:5000
+    ports:
+      - "5173:5173"
+    depends_on:
+      - backend
+
+  public-frontend:
+    build:
+      context: ./public-frontend
+    container_name: cms-public-frontend
+    restart: unless-stopped
+    environment:
+      VITE_API_URL: http://localhost:5000
+    ports:
+      - "5174:5174"
+    depends_on:
+      - backend
+
+volumes:
+  mongo-data:
